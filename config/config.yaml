@@ -1,0 +1,30 @@
+# MiniADC configuration
+
+listen_port: 8080
+metrics_port: 9090
+strategy: round_robin   # round_robin | least_connections | weighted_round_robin
+api_key: ""             # set a value to require X-API-Key header on all requests
+
+health_check:
+  interval_seconds: 5
+  failure_threshold: 3
+
+waf:
+  rate_limit_per_ip: 50
+  rate_limit_window_seconds: 1
+  block_patterns:
+    - "<script>"
+    - "union select"
+    - "' or '1'='1"
+    - "../../"
+
+backends:
+  - host: 127.0.0.1
+    port: 9001
+    weight: 1
+  - host: 127.0.0.1
+    port: 9002
+    weight: 1
+  - host: 127.0.0.1
+    port: 9003
+    weight: 1
