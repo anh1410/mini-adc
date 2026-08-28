@@ -27,7 +27,32 @@ target_compile_definitions(miniadc PRIVATE ASIO_STANDALONE ASIO_NO_DEPRECATED)
 
 if(WIN32)
     target_link_libraries(miniadc ws2_32 mswsock)
+    if(MINGW)
+        # Statically link the MinGW runtime so miniadc.exe doesn't depend on
+        # libstdc++-6.dll / libgcc_s_seh-1.dll / libwinpthread-1.dll being
+        # present (or version-matched) on the machine it runs on.
+        target_link_options(miniadc PRIVATE -static-libgcc -static-libstdc++ -static)
+    endif()
 endif()
 
 find_package(Threads REQUIRED)
 target_link_libraries(miniadc Threads::Threads)
+
+enable_testing()
+add_executable(miniadc_tests
+    tests/main.cpp
+    tests/test_load_balancer.cpp
+    tests/test_waf.cpp
+    src/backend.cpp
+    src/load_balancer.cpp
+    src/waf.cpp
+)
+target_include_directories(miniadc_tests PRIVATE
+    ${CMAKE_SOURCE_DIR}/third_party/doctest
+    ${CMAKE_SOURCE_DIR}/include
+)
+target_link_libraries(miniadc_tests Threads::Threads)
+if(WIN32 AND MINGW)
+    target_link_options(miniadc_tests PRIVATE -static-libgcc -static-libstdc++ -static)
+endif()
+add_test(NAME miniadc_tests COMMAND miniadc_tests)

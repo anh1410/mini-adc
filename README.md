@@ -36,12 +36,8 @@ cmake -G "MinGW Makefiles" ..   # or just `cmake ..` on Linux/macOS
 cmake --build .
 ```
 
-On Windows with MinGW, if the binary exits immediately with no output,
-copy the matching runtime DLLs next to the executable:
-
-```bash
-cp /c/mingw64/mingw64/bin/{libstdc++-6,libgcc_s_seh-1,libwinpthread-1}.dll .
-```
+The MinGW build statically links the runtime, so `miniadc.exe` has no
+external DLL dependencies beyond standard Windows system libraries.
 
 ## Run
 
@@ -66,6 +62,17 @@ curl http://127.0.0.1:9090/metrics
 
 Kill one of the backend processes and watch the health checker mark it
 down in the logs, then bring it back and watch it rejoin rotation.
+
+## Tests
+
+Unit tests cover the load balancing strategies and WAF pattern/rate-limit
+logic (18 test cases, using [doctest](https://github.com/doctest/doctest),
+vendored as a single header):
+
+```bash
+cd build
+./miniadc_tests
+```
 
 ## Architecture
 
