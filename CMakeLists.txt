@@ -43,9 +43,11 @@ add_executable(miniadc_tests
     tests/main.cpp
     tests/test_load_balancer.cpp
     tests/test_waf.cpp
+    tests/test_config.cpp
     src/backend.cpp
     src/load_balancer.cpp
     src/waf.cpp
+    src/config.cpp
 )
 target_include_directories(miniadc_tests PRIVATE
     ${CMAKE_SOURCE_DIR}/third_party/doctest

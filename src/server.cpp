@@ -3,10 +3,21 @@
 #include <iostream>
 #include <sstream>
 
+asio::ip::tcp::acceptor Server::make_acceptor(unsigned short port) {
+    asio::ip::tcp::acceptor acceptor(io_ctx_);
+    asio::ip::tcp::endpoint endpoint(asio::ip::tcp::v4(), port);
+
+    acceptor.open(endpoint.protocol());
+    acceptor.set_option(asio::ip::tcp::acceptor::reuse_address(false));
+    acceptor.bind(endpoint); // throws asio::system_error if the port is already in use
+    acceptor.listen();
+    return acceptor;
+}
+
 Server::Server(asio::io_context& io_ctx, const Config& config, LoadBalancer& lb, Waf& waf, Metrics& metrics)
     : io_ctx_(io_ctx), config_(config), lb_(lb), waf_(waf), metrics_(metrics),
-      proxy_acceptor_(io_ctx, asio::ip::tcp::endpoint(asio::ip::tcp::v4(), config.listen_port)),
-      metrics_acceptor_(io_ctx, asio::ip::tcp::endpoint(asio::ip::tcp::v4(), config.metrics_port)) {
+      proxy_acceptor_(make_acceptor(config.listen_port)),
+      metrics_acceptor_(make_acceptor(config.metrics_port)) {
     accept_proxy_connections();
     accept_metrics_connections();
 

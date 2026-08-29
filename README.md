@@ -65,9 +65,9 @@ down in the logs, then bring it back and watch it rejoin rotation.
 
 ## Tests
 
-Unit tests cover the load balancing strategies and WAF pattern/rate-limit
-logic (18 test cases, using [doctest](https://github.com/doctest/doctest),
-vendored as a single header):
+Unit tests cover the load balancing strategies, WAF pattern/rate-limit
+logic, and config validation (30 test cases, using
+[doctest](https://github.com/doctest/doctest), vendored as a single header):
 
 ```bash
 cd build
@@ -99,6 +99,15 @@ config/         config.yaml
 third_party/    vendored Asio headers
 tools/          fake_backend.py (test server) + rate_test.py (rate-limit demo)
 ```
+
+## Config validation
+
+Startup fails fast with a specific, human-readable error instead of crashing
+or silently misbehaving when the config is broken — bad strategy name,
+zero backends, colliding listen/metrics ports, non-numeric port values,
+invalid weights, etc. Port binding is also strict (no `SO_REUSEADDR`), so
+running two instances on the same port fails immediately with a clear error
+rather than one silently swallowing the other's traffic.
 
 ## What's deliberately simplified vs. a real ADC
 

@@ -15,6 +15,7 @@ int main(int argc, char** argv) {
     Config config;
     try {
         config = Config::load_from_file(config_path);
+        config.validate();
     } catch (const std::exception& e) {
         std::cerr << "Failed to load config '" << config_path << "': " << e.what() << "\n";
         return 1;

@@ -30,4 +30,11 @@ struct Config {
     std::vector<BackendConfig> backends;
 
     static Config load_from_file(const std::string& path);
+
+    // Checks the loaded values make sense (valid strategy name, at least one
+    // backend, sane port numbers, no negative intervals, etc.). Throws
+    // std::runtime_error with a human-readable message on the first problem
+    // found, so startup fails fast with a clear reason instead of the
+    // program crashing or misbehaving later.
+    void validate() const;
 };

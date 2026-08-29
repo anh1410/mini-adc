@@ -13,6 +13,11 @@ public:
     Server(asio::io_context& io_ctx, const Config& config, LoadBalancer& lb, Waf& waf, Metrics& metrics);
 
 private:
+    // Opens, binds (without SO_REUSEADDR), and starts listening on the given
+    // port. Throws asio::system_error immediately if the port is already in
+    // use, instead of silently sharing it with another process.
+    asio::ip::tcp::acceptor make_acceptor(unsigned short port);
+
     void accept_proxy_connections();
     void accept_metrics_connections();
     void handle_metrics_connection(std::shared_ptr<asio::ip::tcp::socket> socket);
