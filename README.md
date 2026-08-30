@@ -111,7 +111,17 @@ rather than one silently swallowing the other's traffic.
 
 ## What's deliberately simplified vs. a real ADC
 
-- No TLS termination (HTTP only, not HTTPS) — would add via Asio's SSL wrapper.
+- **No TLS termination** (HTTP only, not HTTPS). The design for this is
+  straightforward with Asio: wrap `tcp::socket` in `asio::ssl::stream<tcp::socket>`
+  on the client-facing side only (the ADC decrypts client traffic and speaks
+  plain HTTP to backends — standard "TLS termination"), configure an
+  `ssl::context` with a cert + private key, and switch `async_read`/`async_write`
+  calls in `ProxySession` to go through the SSL stream instead of the raw
+  socket. Not implemented here because this machine's MinGW toolchain has no
+  OpenSSL dev libraries installed, and pulling in a prebuilt OpenSSL package
+  compatible with this exact GCC/MinGW ABI was a real risk of burning time on
+  toolchain issues rather than the project itself — a good trade-off to flag
+  in an interview rather than silently avoid.
 - No chunked transfer-encoding awareness (relay is a raw byte passthrough).
 - WAF rules are substring signatures, not a rule engine like ModSecurity.
 - Health checks only test TCP connect, not an actual `/health` HTTP status.
